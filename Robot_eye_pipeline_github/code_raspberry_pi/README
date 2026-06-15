@@ -1,0 +1,85 @@
+# RobotEye2: Dynamic State Estimation Pipeline (Raspberry Pi Node)
+
+This repository contains the capture and processing pipeline for the Raspberry Pi component of the RobotEye2 monocular RGB-IMU project. 
+
+The video capture and ORB-SLAM3 execution can be triggered manually on the Pi, or controlled remotely via the automated laptop pipeline.
+
+
+## License & Acknowledgments
+This project relies on several open-source libraries (including ORB-SLAM3 and YOLOv8) which utilize strict copyleft licenses (GPLv3 / AGPL-3.0). 
+
+For a complete list of third-party software, dependencies, and a detailed breakdown of usage rights and licensing implications, please see the acknowledgment file included in this repository.
+
+
+## System Architecture
+
+The automated pipeline utilizes a Master-Worker pattern:
+
+1. Raspberry Pi (Worker): Acts as the remote sensor node. It runs a staggered recording script to capture synchronized camera and BMI088 IMU data, executes ORB-SLAM3, validates the trajectory, and packages the data.
+2. Laptop (Commander): Remotely triggers the Pi via SSH, downloads the packaged tracking data, and runs the custom dense mapping pipeline using YOLOv8 semantic segmentation and Open3D Point-to-Plane Hybrid ICP.
+
+---
+
+## 1. Prerequisites
+
+### Hardware Requirements
+* Sensor Node: Raspberry Pi connected to a camera module and a BMI088 IMU.
+  * Calibration Note: The camera and IMU must be calibrated beforehand to determine both intrinsic and extrinsic parameters. This can be done using the open-source Kalibr library (ethz-asl/kalibr). Once calculated, these parameters must be added to the RaspRobotEye.yaml file. (Note that this can only be used on linux systems and that it is to heavy to run on a Raspberry pi)
+* Commander Node: A laptop/PC running Linux or WSL2 (required for Open3D and ORB-SLAM3 compatibility).
+* Network: Both devices must be connected to the same local network, with SSH enabled on the Raspberry Pi.
+
+### Software Requirements
+* Python 3.8+
+* picamera2, smbus2 (for the Raspberry Pi sensor capture)
+* paramiko (for SSH tunneling on the laptop)
+* Open3D, OpenCV, Ultralytics YOLO (for the laptop dense mapping pipeline)
+
+--------------------------------------
+
+## 2. ORB-SLAM3 Installation & Injection
+
+Because the C++ SLAM executable relies heavily on underlying math libraries (Eigen, Pangolin, g2o), the custom RobotEye C++ script cannot be compiled in isolation. You must inject the provided files into a full ORB-SLAM3 build on the Pi.
+
+### Step 1: Clone the Official Repository
+Clone the standard ORB-SLAM3 repository onto the Raspberry Pi:
+
+git clone https://github.com/UZ-SLAMLab/ORB_SLAM3.git ORB_SLAM3
+cd ORB_SLAM3
+chmod +x build.sh
+
+
+### Step 2: Inject the Custom RobotEye Files
+1. Copy the provided mono_inertial_robot_eye.cc file from this pipeline folder and paste it into ORB_SLAM3/Examples/Monocular-Inertial/.
+2. Copy the modified RaspRobotEye.yaml camera calibration file and paste it into ORB_SLAM3/Examples/Monocular-Inertial/.
+
+### Step 3: Modify CMakeLists.txt
+To tell the compiler to build the custom script, open ORB_SLAM3/CMakeLists.txt, scroll to the bottom where the executables are defined, and add the following lines:
+
+add_executable(mono_inertial_robot_eye Examples/Monocular-Inertial/mono_inertial_robot_eye.cc)
+target_link_libraries(mono_inertial_robot_eye ${PROJECT_NAME})
+
+
+### Step 4: Build the System (compiling)
+Run the build script from the root of the ORB_SLAM3 folder:
+
+./build.sh
+
+--------------------------------------
+
+## 3. Setting Up the Raspberry Pi Pipeline
+
+With ORB-SLAM3 compiled, set up the Python environment that handles the capture and data packaging.
+
+1. Extract the RobotEye2_RaspPi_pipeline folder onto the Raspberry Pi.
+2. Open a terminal inside the pipeline folder and construct the isolated virtual environment using the provided recipe:
+
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+
+--------------------------------------
+
+## 4. Usage
+
+* Automated Run: Leave the Pi powered on and connected to the network. Run laptop_commander.py from the Commander Node (Laptop) to automatically trigger the capture, SLAM execution, and data transfer.
+* Manual Run: Activate the virtual environment on the Pi and manually run the record_euroc_auto.py script to capture data to the local workspace.

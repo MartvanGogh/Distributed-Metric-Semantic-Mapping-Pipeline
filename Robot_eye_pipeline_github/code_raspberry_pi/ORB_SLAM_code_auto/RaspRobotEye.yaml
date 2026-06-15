@@ -1,0 +1,74 @@
+%YAML:1.0
+
+#--------------------------------------------------------------------------------------------
+# Camera Parameters.
+#--------------------------------------------------------------------------------------------
+File.version: "1.0"
+
+# You MUST use PinHole because that is what you calibrated in Kalibr
+Camera.type: "PinHole"
+
+# Camera calibration and distortion parameters (From your Kalibr results)
+Camera1.fx: 542.56672929
+Camera1.fy: 541.40490877
+Camera1.cx: 325.57156637
+Camera1.cy: 242.50022960
+
+# RadTan distortion: [k1, k2, p1, p2]
+Camera1.k1: -0.06271276
+Camera1.k2: 0.08239653
+Camera1.p1: 0.00194714
+Camera1.p2: 0.00141078
+
+# Camera resolution
+Camera.width: 640
+Camera.height: 480
+
+# Camera frames per second 
+Camera.fps: 32
+
+# Color order of the images (0: BGR, 1: RGB)
+Camera.RGB: 1
+
+# Transformation from body-frame (imu) to camera (Your T_ic matrix)
+IMU.T_b_c1: !!opencv-matrix
+   rows: 4
+   cols: 4
+   dt: f
+   data: [0.99990567, -0.01100421,  0.00821968,  0.02187483,
+         -0.00778744,  0.03876306,  0.99921808,  0.05285852,
+         -0.01131423, -0.99918784,  0.0386737,   0.02728052,
+          0.0,         0.0,         0.0,         1.0]
+
+# IMU noise (From your BMI088 datasheet/Kalibr setup)
+IMU.NoiseGyro: 0.00024 
+IMU.NoiseAcc: 0.0016 
+IMU.GyroWalk: 0.000003 
+IMU.AccWalk: 0.00002 
+IMU.Frequency: 200.0
+
+# IMU-Camera Time Shift[cite: 2]
+IMU.TimeShift: -0.01723911
+
+#--------------------------------------------------------------------------------------------
+# ORB Parameters
+#--------------------------------------------------------------------------------------------
+ORBextractor.nFeatures: 4000
+ORBextractor.scaleFactor: 1.2
+ORBextractor.nLevels: 8
+ORBextractor.iniThFAST: 20
+ORBextractor.minThFAST: 7
+
+#--------------------------------------------------------------------------------------------
+# Viewer Parameters
+#--------------------------------------------------------------------------------------------
+Viewer.KeyFrameSize: 0.05
+Viewer.KeyFrameLineWidth: 1.0
+Viewer.GraphLineWidth: 0.9
+Viewer.PointSize: 2.0
+Viewer.CameraSize: 0.08
+Viewer.CameraLineWidth: 3.0
+Viewer.ViewpointX: 0.0
+Viewer.ViewpointY: -0.7
+Viewer.ViewpointZ: -3.5
+Viewer.ViewpointF: 500.0

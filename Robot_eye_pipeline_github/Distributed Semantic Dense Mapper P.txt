@@ -1,0 +1,8 @@
+Distributed Semantic Dense Mapper Pipeline
+---------------------------------------------------------------------------------------------------------------
+The installation manual for setting up the pipeline on the Raspberry Pi is provided in a separate README file in the `code_raspberry_pi` folder.
+
+On the laptop side, the full pipeline is written in Python. To run the complete pipeline, including automatically sending a batch from the Raspberry Pi to the laptop, execute the `laptop_commander.py` script.
+
+Make sure that all required Python packages are installed before running the pipeline.
+ 

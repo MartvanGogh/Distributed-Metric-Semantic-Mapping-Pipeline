@@ -1,0 +1,41 @@
+## acknowledgement & Third-Party Software
+
+This project (RobotEye2) is built upon the foundation of numerous = open-source libraries and frameworks.
+
+### 1. Core SLAM System & C++ Dependencies
+The visual-inertial state estimation is powered by **ORB-SLAM3**, which inherently relies on several low-level mathematical and vision libraries.
+* **ORB-SLAM3:** Licensed under the GNU General Public License v3.0 (GPLv3).
+* **OpenCV (C++):** Core computer vision and image processing. Licensed under the Apache 2.0 License.
+* **Eigen3:** Template library for linear algebra and matrices. Licensed under the Mozilla Public License 2.0 (MPL2).
+* **Pangolin:** Used by ORB-SLAM3 for 3D visualization and UI. Licensed under the MIT License.
+* **DBoW2 / g2o:** Used for place recognition and non-linear graph optimization. Licensed under BSD and LGPL licenses respectively.
+
+### 2. Dense Mapping & Machine Learning (Python)
+The semantic understanding and depth estimation pipeline utilizes state-of-the-art machine learning libraries and pre-trained weights.
+* **Ultralytics (YOLOv8):** Used for real-time semantic segmentation. Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+* **Hugging Face Transformers (`transformers`):** Used to load and execute the monocular depth estimation network. Licensed under the Apache 2.0 License.
+* **PyTorch (`torch`):** Underlying deep learning tensor framework. Licensed under a modified BSD License.
+* **Open3D (`open3d`):** Used for 3D point cloud generation, point-to-plane ICP, and visualization. Licensed under the MIT License.
+* **SciPy / NumPy (`scipy`, `numpy`):** Core mathematical operations and spatial transformations. Licensed under the BSD 3-Clause License.
+* **OpenCV (Python binding - `cv2`):** Used for image bridging and pixel manipulations. Licensed under the Apache 2.0 License.
+
+### 3. Hardware Interfacing & Communication
+The Raspberry Pi worker node relies on specific hardware interfacing libraries to capture and transmit synchronized data.
+* **Picamera2 (`picamera2`):** Interface for the Raspberry Pi Camera Module. Licensed under the BSD-2-Clause License.
+* **SMBus2 (`smbus2`):** I2C protocol library used to communicate with the BMI088 IMU. Licensed under the MIT License.
+* **Paramiko (`paramiko`):** Used for secure SSH tunneling and SCP data transfer from the Commander node. Licensed under the GNU Lesser General Public License (LGPL).
+
+### 4. Calibration Tools
+* **Kalibr:** Used for the off-line intrinsic and extrinsic calibration of the RGB camera and BMI088 IMU. Licensed under the BSD 3-Clause License.
+
+*(Note: Standard Python libraries such as `os`, `time`, `threading`, `csv`, `subprocess`, `zipfile`, `bisect`, `pathlib`, and `typing` are distributed under the Python Software Foundation License).*
+
+---
+
+### 5. Licensing Implications & Usage Rights
+
+Because this pipeline integrates tightly with software governed by strict "copyleft" licenses, the following usage rules apply to the RobotEye2 system as a whole:
+
+* **Academic & Internal Research:** The system is fully cleared for private use, academic evaluation, and internal university research. Under this scope, there is no legal obligation to publish or open-source any custom code written for this project.
+* **Public Distribution & Commercial Use:** If this combined pipeline is ever publicly distributed, sold, or deployed as a network service, the strict terms of the **GPLv3** (inherited from ORB-SLAM3) and **AGPL-3.0** (inherited from YOLOv8) take precedence. This means the *entirety* of the RobotEye2 source code must be made freely available and open-sourced under those exact same licenses. 
+* **Permissive Components:** While tools like Open3D, OpenCV, and Kalibr utilize highly permissive licenses (MIT/Apache/BSD) that normally allow for closed-source commercialization, they are overridden by the restrictive nature of the core SLAM and ML frameworks used in this specific architecture.
